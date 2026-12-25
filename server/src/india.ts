@@ -1,6 +1,7 @@
 import { searchTracks } from './audius.js';
 import { cached } from './db.js';
 import { artistTopTracks } from './deezer.js';
+import { searchCcAudio } from './openverse.js';
 import type { NormalizedTrack, Section } from './types.js';
 
 const INDIA_TERMS =
@@ -91,6 +92,26 @@ const PREVIEW_SPECS: Spec[] = [
   },
 ];
 
+/** Full-length Creative Commons tracks (Jamendo via Openverse) — legal, complete songs. */
+const CC_SPEC: Spec = {
+  id: 'cc-sessions',
+  title: 'Full-Length Sessions',
+  subtitle: 'Complete Creative Commons tracks from Jamendo · 2–6 minutes, no previews',
+  terms: [],
+  queries: ['hindi', 'bollywood', 'punjabi', 'indian fusion'],
+};
+
+async function loadCc(limit: number): Promise<NormalizedTrack[]> {
+  const pool = new Map<string, NormalizedTrack>();
+  for (const query of CC_SPEC.queries) {
+    const batch = await searchCcAudio(query, 8).catch(() => []);
+    batch.forEach((track) => {
+      if (track?.id) pool.set(track.id, track);
+    });
+  }
+  return [...pool.values()].slice(0, limit);
+}
+
 async function loadPreviews(spec: Spec, limit: number): Promise<NormalizedTrack[]> {
   const batches = await Promise.all(spec.queries.map((query) => artistTopTracks(query, 10).catch(() => [])));
   const pool = new Map<string, NormalizedTrack>();
@@ -132,12 +153,13 @@ export interface IndiaPayload {
 }
 
 export async function buildIndia(): Promise<IndiaPayload> {
-  return cached('india:payload:v7', 20 * 60_000, async () => {
+  return cached('india:payload:v8', 20 * 60_000, async () => {
     // Sections load one after another so a single hub build stays under the upstream rate limit.
     const loaded: { spec: Spec; items: NormalizedTrack[] }[] = [];
     for (const spec of PREVIEW_SPECS) {
       loaded.push({ spec, items: await loadPreviews(spec, 18) });
     }
+    loaded.push({ spec: CC_SPEC, items: await loadCc(16) });
     for (const spec of SPECS) {
       loaded.push({ spec, items: await tracksForQueries(spec.queries, 20) });
     }
