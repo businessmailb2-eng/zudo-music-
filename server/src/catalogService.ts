@@ -8,6 +8,7 @@ import {
   fetchTrendingArtists,
   searchArtists,
 } from './audius.js';
+import { buildIndia, indiaRail, tracksForQueries } from './india.js';
 import type { Mix, NormalizedArtist, NormalizedTrack, Section } from './types.js';
 
 export const MIXES: Omit<Mix, 'artwork'>[] = [
@@ -20,6 +21,9 @@ export const MIXES: Omit<Mix, 'artwork'>[] = [
   { id: 'streetlight', title: 'Streetlight', subtitle: 'Late-night rap rotation', genre: 'Hip-Hop/Rap', accent: '#d946ef' },
   { id: 'prism-pop', title: 'Prism Pop', subtitle: 'Hooks that refract light', genre: 'Pop', accent: '#f0abfc' },
   { id: 'deep-signal', title: 'Deep Signal', subtitle: 'Downtempo frequencies', genre: 'Downtempo', accent: '#a78bfa' },
+  { id: 'mumbai-monsoon', title: 'Mumbai Monsoon', subtitle: 'Filmi rain and bass', genre: 'Bollywood', accent: '#f472b6', queries: ['bollywood', 'hindi song', 'filmi'] },
+  { id: 'punjab-bass', title: 'Punjab Bass', subtitle: 'Bhangra drums, heavy low-end', genre: 'Punjabi', accent: '#fbbf24', queries: ['punjabi', 'bhangra', 'punjabi songs'] },
+  { id: 'chennai-chrome', title: 'Chennai Chrome', subtitle: 'Tamil and Telugu heat', genre: 'Tamil', accent: '#22d3ee', queries: ['tamil', 'telugu', 'malayalam'] },
 ];
 
 function artistFromTrack(track: NormalizedTrack): NormalizedArtist {
@@ -75,7 +79,9 @@ export async function ensureTracks(ids: string[]): Promise<NormalizedTrack[]> {
 
 export async function getMixes(): Promise<Mix[]> {
   return cached('zudo:mixes', 20 * 60_000, async () => {
-    const results = await Promise.allSettled(MIXES.map((mix) => fetchTrending(mix.genre, 6)));
+    const results = await Promise.allSettled(
+      MIXES.map((mix) => (mix.queries ? tracksForQueries(mix.queries, 6) : fetchTrending(mix.genre, 6))),
+    );
     return MIXES.map((mix, index) => {
       const result = results[index];
       const tracks = result.status === 'fulfilled' ? result.value : [];
@@ -105,18 +111,29 @@ export async function buildHome(userId?: string): Promise<HomePayload> {
   const personalRequest = userId && hasListeningSignals(userId)
     ? getRecommendations(userId, 12, { excludeRecent: false })
     : Promise.resolve([]);
-  const [trending, mixes, artists, personal] = await Promise.all([
+  const [trending, mixes, artists, personal, india] = await Promise.all([
     fetchTrending(undefined, 24),
     getMixes(),
     fetchTrendingArtists(10),
     personalRequest,
+    indiaRail(14).catch(() => []),
   ]);
   rememberTracks(trending);
+  rememberTracks(india);
 
   const hour = new Date().getHours();
   const greeting = hour < 5 ? 'Still up?' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
   const sections: Section[] = [];
+  if (india.length) {
+    sections.push({
+      id: 'india',
+      title: 'Made in India',
+      subtitle: 'Bollywood, Punjabi and Hindi indie on the network',
+      kind: 'tracks',
+      items: india,
+    });
+  }
   if (personal.length) {
     sections.push({
       id: 'for-you',
@@ -130,12 +147,15 @@ export async function buildHome(userId?: string): Promise<HomePayload> {
   sections.push({ id: 'mixes', title: 'Prism mixes', subtitle: 'Hand-cut worlds, zero filler', kind: 'mixes', items: mixes });
   sections.push({ id: 'artists', title: 'Artists to watch', subtitle: 'Rising names on the network', kind: 'artists', items: artists });
 
-  return { hero: trending[0] ?? null, greeting, sections };
+  return { hero: india[0] ?? trending[0] ?? null, greeting, sections };
 }
 
 export async function getGenreMix(genre: string): Promise<{ mix: Mix | null; tracks: NormalizedTrack[] }> {
-  const mix = MIXES.find((m) => m.genre.toLowerCase() === genre.toLowerCase()) ?? null;
-  const tracks = await fetchTrending(genre, 40);
+  const mix =
+    MIXES.find((m) => m.id.toLowerCase() === genre.toLowerCase()) ??
+    MIXES.find((m) => m.genre.toLowerCase() === genre.toLowerCase()) ??
+    null;
+  const tracks = mix?.queries ? await tracksForQueries(mix.queries, 40) : await fetchTrending(genre, 40);
   rememberTracks(tracks);
   return {
     mix: mix ? { ...mix, artwork: tracks[0]?.artwork ?? '' } : { id: genre.toLowerCase(), title: genre, subtitle: 'Genre radio', genre, accent: '#a855f7', artwork: tracks[0]?.artwork ?? '' },
@@ -152,6 +172,12 @@ export async function getArtistProfile(id: string): Promise<{ artist: Normalized
   if (artist) upsertArtist(artist);
   rememberTracks(tracks);
   return { artist, tracks, related };
+}
+
+export async function getIndia() {
+  const payload = await buildIndia();
+  rememberTracks(payload.sections.flatMap((section) => section.items as NormalizedTrack[]));
+  return payload;
 }
 
 export async function search(query: string) {

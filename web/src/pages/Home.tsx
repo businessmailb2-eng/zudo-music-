@@ -111,13 +111,14 @@ function SectionBlock({ section }: { section: SectionType }) {
 
   if (section.kind === 'tracks') {
     const tracks = items as Track[];
+    const exploreTo = section.id === 'india' ? '/india' : '/search';
     return (
       <Section
         title={section.title}
         subtitle={section.subtitle}
         action={
           <Link
-            to="/search"
+            to={exploreTo}
             className="hidden items-center gap-1 text-[0.62rem] uppercase tracking-[0.16em] text-silver-500 transition-colors hover:text-violet-300 sm:flex"
           >
             Explore <ArrowUpRight size={13} />

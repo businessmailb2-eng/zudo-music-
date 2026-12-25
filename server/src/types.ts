@@ -34,6 +34,7 @@ export interface Mix {
   genre: string;
   accent: string;
   artwork: string;
+  queries?: string[];
 }
 
 export interface Section {

@@ -10,6 +10,12 @@ import { accentFrom } from '../lib/format';
 import type { Mix, Playlist, SearchPayload } from '../lib/types';
 
 const GENRES = [
+  'Bollywood',
+  'Punjabi',
+  'Hindi',
+  'Indian indie',
+  'Tamil',
+  'Telugu',
   'Electronic',
   'Hip-Hop/Rap',
   'R&B/Soul',

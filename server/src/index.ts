@@ -7,6 +7,7 @@ import { IS_PROD, PORT, ROOT, WEB_DIST } from './config.js';
 import { optionalAuth, requireAuth } from './auth.js';
 import { authRouter } from './routes/auth.js';
 import { catalogRouter } from './routes/catalog.js';
+import { buildIndia } from './india.js';
 import { imageRouter } from './routes/image.js';
 import { libraryRouter } from './routes/library.js';
 import { streamRouter } from './routes/stream.js';
@@ -65,4 +66,10 @@ app.use((error: Error, _req: express.Request, res: express.Response, _next: expr
 app.listen(PORT, () => {
   console.log(`ZUDO MUSIC api listening on http://localhost:${PORT}`);
   if (existsSync(WEB_DIST)) console.log(`Serving web build from ${WEB_DIST}`);
+  if (process.env.NODE_ENV !== 'test') {
+    // Warm the India hub cache so the first visitor doesn't wait on the upstream searches.
+    setTimeout(() => {
+      void buildIndia().catch(() => undefined);
+    }, 1500).unref();
+  }
 });

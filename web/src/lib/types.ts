@@ -47,6 +47,12 @@ export interface Mix {
   genre: string;
   accent: string;
   artwork: string;
+  queries?: string[];
+}
+
+export interface IndiaPayload {
+  hero: Track | null;
+  sections: Section[];
 }
 
 export interface User {

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db.js';
-import { buildHome, ensureTrack, getArtistProfile, getGenreMix, getMixes, search } from '../catalogService.js';
+import { buildHome, ensureTrack, getArtistProfile, getGenreMix, getIndia, getMixes, search } from '../catalogService.js';
 import { searchArtists } from '../audius.js';
 
 export const catalogRouter = Router();
@@ -8,6 +8,14 @@ export const catalogRouter = Router();
 catalogRouter.get('/home', async (req, res, next) => {
   try {
     res.json(await buildHome(req.userId));
+  } catch (error) {
+    next(error);
+  }
+});
+
+catalogRouter.get('/india', async (_req, res, next) => {
+  try {
+    res.json(await getIndia());
   } catch (error) {
     next(error);
   }

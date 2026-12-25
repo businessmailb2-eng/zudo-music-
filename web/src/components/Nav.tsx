@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart, Home, Library, LogOut, Search, Sparkles, User } from 'lucide-react';
+import { Flame, Heart, Home, Library, LogOut, Search, Sparkles, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../store/auth';
@@ -11,6 +11,7 @@ import { BrandLockup, BrandMark } from './Brand';
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/search', label: 'Search', icon: Search },
+  { to: '/india', label: 'India', icon: Flame },
   { to: '/library', label: 'Library', icon: Library },
   { to: '/liked', label: 'Liked', icon: Heart },
   { to: '/mixes', label: 'Mixes', icon: Sparkles },

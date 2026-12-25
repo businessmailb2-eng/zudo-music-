@@ -14,6 +14,10 @@ is legal to stream and free of paid APIs.
 
 - **Catalogue that isn't a demo.** Live search across tracks, artists and genres; trending charts;
   artist profiles with bios, followers, locations and complete track lists.
+- **India hub.** A dedicated `India` tab curating what Indian artists upload to the network:
+  Bollywood Heat, Punjab Bass, Hindi Indie, Desi Lo-Fi, Sitar & Tabla and South Beat, plus three
+  desi prism mixes (Mumbai Monsoon, Punjab Bass, Chennai Chrome). Curated rails filter out
+  re-upload channels, jukeboxes and file-name dumps, so only original-looking uploads surface.
 - **A real player.** Gapless queue, shuffle, repeat-one/all, seek, volume, media-session keys,
   full-screen "now playing" with a live frequency visualizer and an up-next strip.
 - **Library that persists.** Guests get a private session instantly; create an account to keep
@@ -173,6 +177,14 @@ ZUDO does not host or rip audio. Every track is streamed from the Audius network
 uploading artist controls distribution. Artwork is cached only for display. If you fork ZUDO,
 keep the attribution: *Music and artwork © their respective artists, delivered via the Audius
 open network.*
+
+**About the India hub.** Mainstream label catalogues (T-Series, Sony, Zee, Saregama) are not
+available under a free licence, so they are not included. The India tab streams what Indian
+artists and remixers themselves publish on the open network — indie, lo-fi, classical fusion,
+bhangra and filmi reworks. Curated rails additionally drop uploads that look like third-party
+rips (jukebox channels, `y2mate` dumps, lyrics videos, file-name titles); search still reaches
+everything the network indexes. If a label wants its catalogue here, it needs to publish on
+Audius or grant a licence — that is a business deal, not a code change.
 
 ## License
 

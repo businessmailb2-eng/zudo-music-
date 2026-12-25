@@ -55,26 +55,37 @@ export interface AudiusUser {
   cover_photo?: AudiusImage | null;
 }
 
-async function apiGet<T>(pathname: string, params: Record<string, string | number | boolean | undefined> = {}): Promise<T> {
+interface ApiOptions {
+  timeoutMs?: number;
+  attempts?: number;
+}
+
+async function apiGet<T>(
+  pathname: string,
+  params: Record<string, string | number | boolean | undefined> = {},
+  { timeoutMs = 9000, attempts = 1 }: ApiOptions = {},
+): Promise<T> {
   const search = new URLSearchParams({ app_name: AUDIUS_APP_NAME });
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined) search.set(key, String(value));
   }
   const list = await hosts();
   let lastError: unknown;
-  for (const host of list) {
-    try {
-      const res = await fetch(`${host}${pathname}?${search}`, {
-        signal: AbortSignal.timeout(9000),
-        headers: { accept: 'application/json' },
-      });
-      if (!res.ok) {
-        lastError = new Error(`Audius ${pathname} -> ${res.status}`);
-        continue;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    for (const host of list) {
+      try {
+        const res = await fetch(`${host}${pathname}?${search}`, {
+          signal: AbortSignal.timeout(timeoutMs),
+          headers: { accept: 'application/json' },
+        });
+        if (!res.ok) {
+          lastError = new Error(`Audius ${pathname} -> ${res.status}`);
+          continue;
+        }
+        return (await res.json()) as T;
+      } catch (error) {
+        lastError = error;
       }
-      return (await res.json()) as T;
-    } catch (error) {
-      lastError = error;
     }
   }
   throw lastError instanceof Error ? lastError : new Error('Audius unreachable');
@@ -134,13 +145,24 @@ export async function fetchTrending(genre?: string, limit = 30): Promise<Normali
 }
 
 export async function searchTracks(query: string, limit = 24): Promise<NormalizedTrack[]> {
-  const body = await apiGet<{ data: AudiusTrack[] }>('/v1/tracks/search', { query, limit, with_users: true });
-  return (body.data ?? []).filter(usable).map(normalizeTrack);
+  const key = `audius:search:tracks:${query.toLowerCase()}:${limit}`;
+  return cached(key, 5 * 60_000, async () => {
+    // Search is the slowest upstream endpoint; give it room and one retry.
+    const body = await apiGet<{ data: AudiusTrack[] }>(
+      '/v1/tracks/search',
+      { query, limit, with_users: true },
+      { timeoutMs: 15_000, attempts: 2 },
+    );
+    return (body.data ?? []).filter(usable).map(normalizeTrack);
+  });
 }
 
 export async function searchArtists(query: string, limit = 12): Promise<NormalizedArtist[]> {
-  const body = await apiGet<{ data: AudiusUser[] }>('/v1/users/search', { query, limit });
-  return (body.data ?? []).filter((u) => u?.id && !u.handle?.includes('/')).map(normalizeArtist);
+  const key = `audius:search:artists:${query.toLowerCase()}:${limit}`;
+  return cached(key, 5 * 60_000, async () => {
+    const body = await apiGet<{ data: AudiusUser[] }>('/v1/users/search', { query, limit }, { timeoutMs: 15_000, attempts: 2 });
+    return (body.data ?? []).filter((u) => u?.id && !u.handle?.includes('/')).map(normalizeArtist);
+  });
 }
 
 export async function fetchTrack(id: string): Promise<NormalizedTrack | null> {

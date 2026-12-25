@@ -5,6 +5,7 @@ import { ServerSetup } from './components/ServerSetup';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { ArtistPage } from './pages/Artist';
 import { HomePage } from './pages/Home';
+import { IndiaPage } from './pages/India';
 import { LibraryPage } from './pages/Library';
 import { LikedPage } from './pages/Liked';
 import { MixPage } from './pages/Mix';
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="india" element={<IndiaPage />} />
           <Route path="library" element={<LibraryPage />} />
           <Route path="liked" element={<LikedPage />} />
           <Route path="playlist/:id" element={<PlaylistPage />} />
