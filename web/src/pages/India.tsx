@@ -44,10 +44,10 @@ export function IndiaPage() {
     <div className="space-y-9 pb-4 sm:space-y-11">
       <header className="px-1 pt-1">
         <p className="flex items-center gap-1.5 text-[0.55rem] font-medium uppercase tracking-[0.3em] text-silver-600">
-          <Flame size={11} className="text-violet-300" /> Desi frequency
+          <Flame size={11} className="text-violet-300" /> Made in India
         </p>
-        <h1 className="mt-2 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-white sm:text-[2.35rem]">
-          Made in <span className="chrome-text">India</span>
+        <h1 className="mt-1.5 font-display text-lg font-semibold leading-tight tracking-[0.18em] text-white sm:text-xl">
+          ZUDO <span className="chrome-text">MUSIC</span>
         </h1>
         <p className="mt-2 max-w-xl text-xs leading-relaxed text-silver-500 sm:text-sm">
           Bollywood chartbusters as official previews, plus full-length Punjabi bass, Hindi indie and

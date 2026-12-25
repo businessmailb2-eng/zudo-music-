@@ -119,9 +119,21 @@ export function PlayerDock() {
                 <button type="button" onClick={() => setExpanded(true)} className="focus-ring block max-w-full truncate text-left text-[0.83rem] font-medium text-silver-100 hover:text-white">
                   {current.title}
                 </button>
-                <Link to={`/artist/${current.artistId}`} className="mt-0.5 block truncate text-[0.72rem] text-silver-500 hover:text-violet-300">
-                  {current.artistName}
-                </Link>
+                <div className="mt-0.5 flex items-center gap-2">
+                  <Link to={`/artist/${current.artistId}`} className="block truncate text-[0.72rem] text-silver-500 hover:text-violet-300">
+                    {current.artistName}
+                  </Link>
+                  {current.id.startsWith('dz:') && (
+                    <a
+                      href={`https://www.jiosaavn.com/search/${encodeURIComponent(`${current.title} ${current.artistName}`)}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="shrink-0 rounded-full border border-violet-400/30 px-1.5 py-0.5 text-[0.5rem] uppercase tracking-[0.12em] text-violet-200 transition-colors hover:border-violet-300/60 hover:text-white"
+                    >
+                      Full song ↗
+                    </a>
+                  )}
+                </div>
               </div>
               <LikeButton track={current} className="ml-1 hidden lg:grid" />
             </div>
