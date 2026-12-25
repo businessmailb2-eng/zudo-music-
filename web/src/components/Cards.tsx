@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { motion } from 'framer-motion';
-import { BadgeCheck, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatPlays } from '../lib/format';
 import type { Artist, Mix, Playlist, Track } from '../lib/types';
@@ -14,6 +14,7 @@ export function TrackCard({ track, queue, context, index = 0 }: { track: Track; 
   const playQueue = usePlayer((state) => state.playQueue);
   const playTrack = usePlayer((state) => state.playTrack);
   const active = current?.id === track.id && isPlaying;
+  const isPreview = track.id.startsWith('dz:');
 
   return (
     <motion.article
@@ -29,6 +30,11 @@ export function TrackCard({ track, queue, context, index = 0 }: { track: Track; 
         aria-label={`Play ${track.title}`}
       >
         <Cover src={track.artwork} seed={track.id} label={track.title} className="aspect-square w-full" rounded="rounded-2xl" />
+        {isPreview && (
+          <span className="absolute left-2 top-2 rounded-full border border-white/25 bg-violet-500/80 px-2 py-0.5 text-[0.5rem] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
+            30s
+          </span>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/75 via-transparent to-transparent opacity-70 transition-opacity group-hover:opacity-95" />
         <span className="absolute inset-x-2 bottom-2 flex items-center justify-between">
           <span
@@ -53,6 +59,16 @@ export function TrackCard({ track, queue, context, index = 0 }: { track: Track; 
       >
         {track.artistName}
       </Link>
+      {isPreview && (
+        <a
+          href={`https://www.jiosaavn.com/search/${encodeURIComponent(`${track.title} ${track.artistName}`)}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="mt-0.5 inline-flex items-center gap-1 text-[0.6rem] uppercase tracking-[0.12em] text-silver-600 transition-colors hover:text-violet-300"
+        >
+          Full song <ArrowUpRight size={10} />
+        </a>
+      )}
     </motion.article>
   );
 }

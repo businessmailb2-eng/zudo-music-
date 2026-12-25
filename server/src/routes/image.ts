@@ -25,7 +25,8 @@ const isPublic = (address: string) => !PRIVATE_PATTERNS.some((pattern) => patter
 async function assertSafe(target: URL): Promise<boolean> {
   if (target.protocol !== 'https:') return false;
   if (target.port && target.port !== '443') return false;
-  if (!target.pathname.includes('/content/') && !target.pathname.startsWith('/v1/')) return false;
+  const allowlisted = /(^|\.)dzcdn\.net$/i.test(target.hostname);
+  if (!allowlisted && !target.pathname.includes('/content/') && !target.pathname.startsWith('/v1/')) return false;
   const addresses = await lookup(target.hostname, { all: true }).catch(() => []);
   return addresses.length > 0 && addresses.every((entry) => isPublic(entry.address));
 }

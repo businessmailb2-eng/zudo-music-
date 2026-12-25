@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import { Router } from 'express';
 import { resolveStream } from '../audius.js';
+import { DEEZER_PREFIX, previewStreamUrl } from '../deezer.js';
 
 export const streamRouter = Router();
 
@@ -12,7 +13,9 @@ streamRouter.get('/:trackId', async (req, res) => {
     let upstream: Response | null = null;
     let lastStatus = 0;
     for (let attempt = 0; attempt < 2 && !upstream; attempt += 1) {
-      const signedUrl = await resolveStream(req.params.trackId);
+      const signedUrl = req.params.trackId.startsWith(DEEZER_PREFIX)
+        ? await previewStreamUrl(req.params.trackId)
+        : await resolveStream(req.params.trackId);
       if (!signedUrl) continue;
       const candidate = await fetch(signedUrl, {
         headers: req.headers.range ? { range: req.headers.range } : {},

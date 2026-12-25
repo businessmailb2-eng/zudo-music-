@@ -14,6 +14,10 @@ is legal to stream and free of paid APIs.
 
 - **Catalogue that isn't a demo.** Live search across tracks, artists and genres; trending charts;
   artist profiles with bios, followers, locations and complete track lists.
+- **Bollywood, legally.** The India tab opens with Bollywood Chartbusters, Punjabi Hits and South
+  Hits built from the public Deezer API — real chart tracks with artwork, artist pages and official
+  30-second previews, streamed through our own proxy. A `Full song ↗` link under every preview card
+  opens the complete track on JioSaavn.
 - **India hub.** A dedicated `India` tab curating what Indian artists upload to the network:
   Bollywood Heat, Punjab Bass, Hindi Indie, Desi Lo-Fi, Sitar & Tabla and South Beat, plus three
   desi prism mixes (Mumbai Monsoon, Punjab Bass, Chennai Chrome). Curated rails filter out
@@ -179,12 +183,19 @@ keep the attribution: *Music and artwork © their respective artists, delivered 
 open network.*
 
 **About the India hub.** Mainstream label catalogues (T-Series, Sony, Zee, Saregama) are not
-available under a free licence, so they are not included. The India tab streams what Indian
-artists and remixers themselves publish on the open network — indie, lo-fi, classical fusion,
-bhangra and filmi reworks. Curated rails additionally drop uploads that look like third-party
-rips (jukebox channels, `y2mate` dumps, lyrics videos, file-name titles); search still reaches
-everything the network indexes. If a label wants its catalogue here, it needs to publish on
-Audius or grant a licence — that is a business deal, not a code change.
+available under a free licence, so ZUDO never rips or re-hosts them. Instead:
+
+- **Previews (Deezer public API).** Bollywood, Punjabi and South hit rails show real chart tracks
+  and stream the official 30-second preview through `/api/stream`. The full track stays on the
+  rights holder's service — `Full song ↗` opens a JioSaavn search for it. No key, no audio hosted.
+- **Full-length (open network).** Indie, lo-fi, classical fusion, bhangra and filmi reworks stream
+  in full from Audius, where the artist uploads and licenses the audio. Curated rails drop uploads
+  that look like third-party rips (jukebox channels, `y2mate` dumps, lyrics videos, file-name
+  titles); search still reaches everything the network indexes.
+
+Want the full catalogue inside ZUDO? That needs a licensing deal with the label or a partner API
+(Spotify, JioSaavn, Apple Music). Scraping those services is copyright infringement, so ZUDO does
+not ship it.
 
 ## License
 

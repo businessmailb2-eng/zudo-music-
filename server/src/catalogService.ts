@@ -8,6 +8,7 @@ import {
   fetchTrendingArtists,
   searchArtists,
 } from './audius.js';
+import { searchPreviews } from './deezer.js';
 import { buildIndia, indiaRail, tracksForQueries } from './india.js';
 import type { Mix, NormalizedArtist, NormalizedTrack, Section } from './types.js';
 
@@ -181,12 +182,15 @@ export async function getIndia() {
 }
 
 export async function search(query: string) {
-  const [tracks, artists] = await Promise.all([
+  const [tracks, artists, previews] = await Promise.all([
     (await import('./audius.js')).searchTracks(query, 30).catch(() => []),
     searchArtists(query, 8).catch(() => []),
+    searchPreviews(query, 12).catch(() => []),
   ]);
-  rememberTracks(tracks);
-  return { tracks, artists };
+  const seen = new Set(tracks.map((track) => track.id));
+  const merged = [...previews.filter((track) => !seen.has(track.id)), ...tracks];
+  rememberTracks(merged);
+  return { tracks: merged, artists };
 }
 
 interface Signal {

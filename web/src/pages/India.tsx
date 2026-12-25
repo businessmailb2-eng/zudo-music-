@@ -50,10 +50,21 @@ export function IndiaPage() {
           Made in <span className="chrome-text">India</span>
         </h1>
         <p className="mt-2 max-w-xl text-xs leading-relaxed text-silver-500 sm:text-sm">
-          Bollywood reworks, Punjabi bass, Hindi indie and classical fusion — everything Indian artists are
-          uploading to the open network right now.
+          Bollywood chartbusters as official previews, plus full-length Punjabi bass, Hindi indie and
+          classical fusion from Indian artists on the open network.
         </p>
       </header>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-violet-400/20 bg-violet-500/[0.07] px-4 py-3">
+        <span className="mt-0.5 rounded-full border border-violet-300/30 bg-violet-500/25 px-2 py-0.5 text-[0.5rem] font-semibold uppercase tracking-[0.16em] text-violet-100">
+          30s
+        </span>
+        <p className="text-[0.7rem] leading-relaxed text-silver-400">
+          <span className="text-silver-200">Bollywood, Punjabi and South hits play as official 30-second previews</span> — licensed,
+          no audio hosted by ZUDO. Tap <span className="text-violet-300">Full song ↗</span> under a card to open the complete track.
+          Indie and classical rails below stream in full from the open network.
+        </p>
+      </div>
 
       {error && (
         <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.07] px-4 py-3 text-xs text-rose-200">{error}</div>
