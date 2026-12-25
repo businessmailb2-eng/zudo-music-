@@ -1,0 +1,25 @@
+{
+  "name": "zudo-music",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZUDO MUSIC — a premium, open-source music streaming experience.",
+  "workspaces": ["server", "web"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build && npm --workspace server run build",
+    "start": "npm --workspace server run start",
+    "preview": "npm --workspace web run preview",
+    "test": "node server/test/api.test.mjs",
+    "android:add": "cap add android",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "cd android && ./gradlew assembleDebug"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.2"
+  }
+}
