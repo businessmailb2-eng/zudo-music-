@@ -2,6 +2,7 @@
   "name": "zudo-music",
   "version": "1.0.0",
   "private": true,
+  "main": "server/src/index.ts",
   "description": "ZUDO MUSIC — a premium, open-source music streaming experience.",
   "workspaces": ["server", "web"],
   "scripts": {
