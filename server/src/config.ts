@@ -7,7 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(here, '../..');
 
 export const PORT = Number(process.env.PORT ?? 4000);
-export const DATA_DIR = process.env.ZUDO_DATA_DIR ?? path.join(ROOT, 'data');
+export const DATA_DIR = process.env.ZUDO_DATA_DIR ?? (process.env.VERCEL ? '/tmp/zudo-data' : path.join(ROOT, 'data'));
 export const WEB_DIST = process.env.ZUDO_WEB_DIST ?? path.join(ROOT, 'web', 'dist');
 
 mkdirSync(DATA_DIR, { recursive: true });
