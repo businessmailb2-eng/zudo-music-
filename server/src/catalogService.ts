@@ -120,16 +120,30 @@ export function hasListeningSignals(userId: string): boolean {
 }
 
 export async function buildHome(userId?: string): Promise<HomePayload> {
+  const trendingRequest = fetchTrending(undefined, 24).catch(async (error) => {
+    console.warn('[catalog] Audius trending unavailable; trying JioSaavn', error);
+    return searchJioSaavn('hindi songs', 24);
+  });
   const personalRequest = userId && hasListeningSignals(userId)
     ? getRecommendations(userId, 12, { excludeRecent: false })
     : Promise.resolve([]);
-  const [trending, mixes, artists, personal, india] = await Promise.all([
-    fetchTrending(undefined, 24),
+  const [trendingResult, mixesResult, artistsResult, personalResult, indiaResult] = await Promise.allSettled([
+    trendingRequest,
     getMixes(),
     fetchTrendingArtists(10),
     personalRequest,
-    indiaRail(14).catch(() => []),
+    indiaRail(14),
   ]);
+  const trending = trendingResult.status === 'fulfilled' ? trendingResult.value : [];
+  if (trendingResult.status === 'rejected') console.warn('[catalog] No trending catalog is available', trendingResult.reason);
+  const mixes = mixesResult.status === 'fulfilled' ? mixesResult.value : [];
+  if (mixesResult.status === 'rejected') console.warn('[catalog] Mix catalog unavailable', mixesResult.reason);
+  const artists = artistsResult.status === 'fulfilled' ? artistsResult.value : [];
+  if (artistsResult.status === 'rejected') console.warn('[catalog] Trending artists unavailable', artistsResult.reason);
+  const personal = personalResult.status === 'fulfilled' ? personalResult.value : [];
+  if (personalResult.status === 'rejected') console.warn('[catalog] Personal recommendations unavailable', personalResult.reason);
+  const india = indiaResult.status === 'fulfilled' ? indiaResult.value : [];
+  if (indiaResult.status === 'rejected') console.warn('[catalog] India rail unavailable', indiaResult.reason);
   rememberTracks(trending);
   rememberTracks(india);
 
@@ -155,9 +169,9 @@ export async function buildHome(userId?: string): Promise<HomePayload> {
       items: personal,
     });
   }
-  sections.push({ id: 'trending', title: 'Trending on ZUDO', subtitle: 'What the world is playing right now', kind: 'tracks', items: trending });
-  sections.push({ id: 'mixes', title: 'Prism mixes', subtitle: 'Hand-cut worlds, zero filler', kind: 'mixes', items: mixes });
-  sections.push({ id: 'artists', title: 'Artists to watch', subtitle: 'Rising names on the network', kind: 'artists', items: artists });
+  if (trending.length) sections.push({ id: 'trending', title: 'Trending on ZUDO', subtitle: 'What the world is playing right now', kind: 'tracks', items: trending });
+  if (mixes.length) sections.push({ id: 'mixes', title: 'Prism mixes', subtitle: 'Hand-cut worlds, zero filler', kind: 'mixes', items: mixes });
+  if (artists.length) sections.push({ id: 'artists', title: 'Artists to watch', subtitle: 'Rising names on the network', kind: 'artists', items: artists });
 
   return { hero: india[0] ?? trending[0] ?? null, greeting, sections };
 }

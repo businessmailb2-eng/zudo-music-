@@ -68,6 +68,13 @@ export function HomePage() {
         <div className="rounded-2xl border border-rose-500/20 bg-rose-500/[0.07] px-4 py-3 text-xs text-rose-200">{error}</div>
       )}
 
+      {data && !data.sections.some((section) => section.kind === 'tracks' && section.items.length > 0) && (
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-4">
+          <p className="text-sm font-medium text-silver-200">Music catalogs are temporarily unreachable.</p>
+          <p className="mt-1 text-xs text-silver-500">Check your connection and refresh to load tracks.</p>
+        </div>
+      )}
+
       {!data ? (
         <div className="glass h-[19rem] animate-pulse rounded-[2rem] sm:h-[21rem]" />
       ) : (
