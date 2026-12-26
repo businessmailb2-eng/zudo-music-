@@ -10,6 +10,7 @@ import {
 } from './audius.js';
 import { searchPreviews } from './deezer.js';
 import { buildIndia, indiaRail, tracksForQueries } from './india.js';
+import { JIOSAAVN_PREFIX, fetchJioSaavnTrack, searchJioSaavn } from './jiosaavn.js';
 import type { Mix, NormalizedArtist, NormalizedTrack, Section } from './types.js';
 
 export const MIXES: Omit<Mix, 'artwork'>[] = [
@@ -56,6 +57,12 @@ export function rememberTracks(tracks: NormalizedTrack[]): NormalizedTrack[] {
 export async function ensureTrack(id: string): Promise<NormalizedTrack | null> {
   const row = getTrackRow(id);
   if (row) return rowToTrack(row);
+  if (id.startsWith(JIOSAAVN_PREFIX)) {
+    const track = await fetchJioSaavnTrack(id);
+    if (!track) return null;
+    rememberTracks([track]);
+    return track;
+  }
   const track = await fetchTrack(id);
   if (!track) return null;
   rememberTracks([track]);
@@ -68,6 +75,10 @@ export async function ensureTracks(ids: string[]): Promise<NormalizedTrack[]> {
   for (const id of ids) {
     const row = getTrackRow(id);
     if (row) found.set(id, rowToTrack(row));
+    else if (id.startsWith(JIOSAAVN_PREFIX)) {
+      const track = await fetchJioSaavnTrack(id);
+      if (track) found.set(id, track);
+    }
     else missing.push(id);
   }
   const resolved = await Promise.allSettled(missing.slice(0, 30).map((id) => fetchTrack(id)));
@@ -182,13 +193,16 @@ export async function getIndia() {
 }
 
 export async function search(query: string) {
-  const [tracks, artists, previews] = await Promise.all([
+  const [tracks, artists, previews, jiosaavn] = await Promise.all([
     (await import('./audius.js')).searchTracks(query, 30).catch(() => []),
     searchArtists(query, 8).catch(() => []),
     searchPreviews(query, 12).catch(() => []),
+    searchJioSaavn(query, 12).catch(() => []),
   ]);
   const seen = new Set(tracks.map((track) => track.id));
-  const merged = [...previews.filter((track) => !seen.has(track.id)), ...tracks];
+  const seenAll = new Set([...tracks, ...previews].map((track) => track.id));
+  const fullSongs = jiosaavn.filter((track) => !seenAll.has(track.id));
+  const merged = [...fullSongs, ...previews.filter((track) => !seen.has(track.id)), ...tracks];
   rememberTracks(merged);
   return { tracks: merged, artists };
 }

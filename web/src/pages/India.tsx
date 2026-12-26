@@ -50,7 +50,7 @@ export function IndiaPage() {
           ZUDO <span className="chrome-text">MUSIC</span>
         </h1>
         <p className="mt-2 max-w-xl text-xs leading-relaxed text-silver-500 sm:text-sm">
-          Bollywood chartbusters as official previews, plus full-length Punjabi bass, Hindi indie and
+          JioSaavn full songs and Bollywood chartbusters, plus full-length Punjabi bass, Hindi indie and
           classical fusion from Indian artists on the open network.
         </p>
       </header>

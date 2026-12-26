@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { resolveStream } from '../audius.js';
 import { DEEZER_PREFIX, previewStreamUrl } from '../deezer.js';
 import { OPENVERSE_PREFIX, resolveCcAudio } from '../openverse.js';
+import { JIOSAAVN_PREFIX, resolveJioSaavnStream } from '../jiosaavn.js';
 
 export const streamRouter = Router();
 
@@ -17,6 +18,8 @@ streamRouter.get('/:trackId', async (req, res) => {
       const id = req.params.trackId;
       const signedUrl = id.startsWith(DEEZER_PREFIX)
         ? await previewStreamUrl(id)
+        : id.startsWith(JIOSAAVN_PREFIX)
+          ? await resolveJioSaavnStream(id)
         : id.startsWith(OPENVERSE_PREFIX)
           ? await resolveCcAudio(id)
           : await resolveStream(id);

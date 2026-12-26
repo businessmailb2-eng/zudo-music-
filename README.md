@@ -14,10 +14,10 @@ is legal to stream and free of paid APIs.
 
 - **Catalogue that isn't a demo.** Live search across tracks, artists and genres; trending charts;
   artist profiles with bios, followers, locations and complete track lists.
-- **Bollywood, legally.** The India tab opens with Bollywood Chartbusters, Punjabi Hits and South
+- **Bollywood catalog.** The India tab opens with JioSaavn full songs and Bollywood Chartbusters, Punjabi Hits and South
   Hits built from the public Deezer API — real chart tracks with artwork, artist pages and official
-  30-second previews, streamed through our own proxy. A `Full song ↗` link under every preview card
-  opens the complete track on JioSaavn.
+  30-second previews, streamed through our own proxy. Full songs are resolved through a configurable
+  JioSaavn-compatible API and proxied by ZUDO.
 - **India hub.** A dedicated `India` tab curating what Indian artists upload to the network:
   Bollywood Heat, Punjab Bass, Hindi Indie, Desi Lo-Fi, Sitar & Tabla and South Beat, plus three
   desi prism mixes (Mumbai Monsoon, Punjab Bass, Chennai Chrome). Curated rails filter out
@@ -82,6 +82,7 @@ PORT=8080 npm start
 | `ZUDO_JWT_SECRET` | auto-generated | Stable signing secret across restarts |
 | `ZUDO_WEB_DIST` | `./web/dist` | Where the built web app lives |
 | `ZUDO_AUDIUS_APP_NAME` | `ZUDO_MUSIC` | App name sent to the Audius API |
+| `ZUDO_JIOSAAVN_API_BASE` | `https://saavn.dev/api` | JioSaavn-compatible API used for full-song search and streams |
 | `VITE_ZUDO_API_BASE` | empty | Absolute API origin baked into the web/Android build |
 
 ## Android app
