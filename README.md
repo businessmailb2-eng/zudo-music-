@@ -72,7 +72,7 @@ npm start          # serves API and web/dist from one port (default 4000)
 ### Deploying to Vercel
 
 Import the repository root and use the Node.js runtime. `vercel.json` builds the web app into
-`web/dist`, routes API requests through `api/[...path].ts`, and serves the client-side app routes.
+`web/dist`, while API requests are handled by `api/[...path].ts`.
 Vercel's `/tmp` filesystem is temporary, so the SQLite library and generated JWT secret are not
 persistent across serverless instances. Use a persistent Node host or migrate the database before
 using accounts and libraries in production.
