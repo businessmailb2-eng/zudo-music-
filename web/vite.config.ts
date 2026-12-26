@@ -41,6 +41,10 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    allowedHosts: [
+      'e37130cd-70e3-4406-9182-570dad5564fe--5173.westus.adcproxy.io',
+      '.adcproxy.io',
+    ],
     proxy: {
       '/api': {
         target: process.env.ZUDO_API ?? 'http://localhost:4000',
